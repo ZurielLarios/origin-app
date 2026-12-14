@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Instalar ORIGIN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Montserrat:wght@300;500;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #FFD700; --bg: #050505; --text: #FFF; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; padding: 20px; min-height: 100vh; text-align: center; overflow-y: auto; }
+        
+        .guide-logo { width: 90px; height: 90px; border-radius: 50%; border: 2px solid var(--gold); margin-top: 30px; margin-bottom: 20px; }
+        .guide-title { font-family: 'Oswald', sans-serif; font-size: 26px; color: var(--gold); margin-bottom: 10px; letter-spacing: 2px; }
+        .guide-subtitle { color: #AAA; font-size: 14px; margin-bottom: 25px; line-height: 1.5; padding: 0 10px; }
+        
+        .step { display: flex; align-items: center; text-align: left; background: #111; padding: 15px; border-radius: 15px; border: 1px solid #222; margin-bottom: 15px; width: 100%; max-width: 400px; gap: 15px; }
+        .step-icon { background: #222; min-width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Oswald'; font-size: 18px; color: var(--gold); font-weight: bold; }
+        .step-text { font-size: 13px; color: #DDD; line-height: 1.4; }
+        .highlight { color: var(--gold); font-weight: bold; }
+
+        .btn-start { background: var(--gold); color: #000; padding: 18px 40px; border-radius: 50px; font-weight: 900; font-size: 16px; text-decoration: none; display: inline-block; margin-top: 10px; margin-bottom: 30px; transition: 0.3s; border: none; cursor: pointer; width: 100%; max-width: 400px; font-family: 'Oswald', sans-serif; letter-spacing: 1px; box-shadow: 0 0 20px rgba(255,215,0,0.3); }
+        .btn-start:hover { transform: scale(1.05); }
+        
+        #native-install-btn { display: none; background: #FFF; color: #000; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <img src="IconOrigin.jpg" alt="Origin" class="guide-logo">
+    <h1 class="guide-title">BIENVENIDO A ORIGIN</h1>
+    <p class="guide-subtitle">Para una experiencia completa, te recomendamos instalar la app en tu pantalla de inicio.</p>
+    
+    <!-- Botón especial si el navegador soporta instalación directa -->
+    <button id="native-install-btn" class="btn-start">📲 INSTALAR APP DIRECTAMENTE</button>
+
+    <div class="step">
+        <div class="step-icon">1</div>
+        <div class="step-text">Toca el botón de <b>Compartir</b> en tu navegador (Safari en iOS o Chrome/Brave en Android).</div>
+    </div>
+    <div class="step">
+        <div class="step-icon">2</div>
+        <div class="step-text">Selecciona <span class="highlight">"Agregar a inicio"</span> o "Instalar aplicación".</div>
+    </div>
+    <div class="step">
+        <div class="step-icon">3</div>
+        <div class="step-text">Confirma tocando <b>"Agregar"</b>.</div>
+    </div>
+    <div class="step">
+        <div class="step-icon">✓</div>
+        <div class="step-text">¡Listo! El ícono de ORIGIN aparecerá en tu pantalla.</div>
+    </div>
+
+    <button class="btn-start" onclick="window.location.href='https://origin-gym-pwa.pages.dev/'">IR A LA APP AHORA</button>
+
+    <script>
+        // Lógica para instalar la PWA de forma nativa (Android)
+        let deferredPrompt;
+        const installBtn = document.getElementById('native-install-btn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'block'; // Mostrar el botón
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    installBtn.style.display = 'none';
+                }
+                deferredPrompt = null;
+            }
+        });
+    </script>
+</body>
+</html>

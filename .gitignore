@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Builds y deploys (se generan en CI)
+pwa_deploy/
+pwa_deploy.zip
+web_deploy/
+web_deploy.zip
+*.apk
+*.aab
+
+# Sistema
+.DS_Store
+*.log
+\n# Backups\n*.bak

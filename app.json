@@ -1,0 +1,75 @@
+{
+  "expo": {
+    "name": "ORIGIN Training Club",
+    "slug": "gym-app",
+    "version": "1.2.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/IconOrigin.jpg",
+    "scheme": "gymapp",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "icon": "./assets/expo.icon",
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#050505",
+        "foregroundImage": "./assets/images/IconOrigin.jpg",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.praxify.origingym",
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "ACCESS_WIFI_STATE"
+      ],
+      "versionCode": 18,
+      "usesCleartextTraffic": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/IconOrigin.jpg"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#050505",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-camera",
+      "expo-local-authentication",
+      "expo-secure-store",
+      [
+        "expo-web-browser"
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "splash": {
+      "image": "./assets/images/IconOrigin.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#050505"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "de6a3fd8-e95b-466a-9af4-63384ae8b98d"
+      }
+    },
+    "owner": "praxify"
+  }
+}

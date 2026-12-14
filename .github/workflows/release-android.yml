@@ -1,0 +1,71 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Verify version matches tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG_VERSION="${GITHUB_REF#refs/tags/v}"
+          APP_VERSION=$(jq -r '.expo.version' app.json)
+          if [ "$TAG_VERSION" != "$APP_VERSION" ]; then
+            echo "❌ Tag v$TAG_VERSION no coincide con app.json version=$APP_VERSION"
+            exit 1
+          fi
+          echo "✅ Versión coincidente: $APP_VERSION"
+
+      - name: Setup EAS CLI
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build APK (cloud)
+        id: build
+        run: |
+          eas build \
+            --platform android \
+            --profile preview \
+            --non-interactive \
+            --wait \
+            --json > build.json
+          APK_URL=$(jq -r '.[0].artifacts.buildUrl' build.json)
+          echo "APK_URL=$APK_URL" >> $GITHUB_ENV
+          echo "✅ APK en: $APK_URL"
+
+      - name: Download APK
+        run: |
+          curl -L "${{ env.APK_URL }}" -o Origin.apk
+          ls -lh Origin.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Origin.apk
+          generate_release_notes: true
+          name: "ORIGIN ${{ github.ref_name }}"
+          body: |
+            ## ORIGIN Training Club ${{ github.ref_name }}
+
+            **Descarga directa:** [Origin.apk](https://github.com/ZurielLarios/origin-app/releases/latest/download/Origin.apk)

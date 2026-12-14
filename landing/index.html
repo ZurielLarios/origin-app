@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ORIGIN Training Club</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Montserrat:wght@300;500;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #FFD700; --bg: #050505; --card: rgba(25,25,25,0.8); --text: #FFF; --muted: #888; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        /* PANTALLA DE CARGA (SPLASH SCREEN PREMIUM) */
+        #splash { position: fixed; inset: 0; background: radial-gradient(circle at center, #1a1500 0%, #000 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.8s ease; }
+        .splash-container { position: relative; width: 160px; height: 160px; display: flex; justify-content: center; align-items: center; }
+        .splash-logo { width: 90px; height: 90px; border-radius: 50%; border: 2px solid var(--gold); z-index: 2; box-shadow: 0 0 20px rgba(255,215,0,0.4); }
+        .loader-ring { position: absolute; width: 140px; height: 140px; border-radius: 50%; border: 3px solid rgba(255,215,0,0.1); border-top-color: var(--gold); border-right-color: var(--gold); animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* SCROLL SNAPPING */
+        html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+        body { font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+        .section { min-height: 100vh; width: 100vw; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; position: relative; overflow: hidden; }
+        
+        /* Animaciones de fondo */
+        .bg-glow { position: absolute; width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,215,0,0.15) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; }
+
+        /* SECCIÓN 1: HERO */
+        #hero { background: linear-gradient(180deg, rgba(255,215,0,0.15) 0%, #050505 80%); text-align: center; }
+        #hero .logo { width: 150px; height: 150px; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 0 40px rgba(255,215,0,0.2); margin-bottom: 25px; z-index: 2; }
+        h1 { font-family: 'Oswald', sans-serif; font-size: 56px; letter-spacing: 5px; text-transform: uppercase; margin-bottom: 5px; z-index: 2; background: linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 10px rgba(255,215,0,0.3)); }
+        .subtitle { color: var(--gold); font-weight: 800; letter-spacing: 10px; font-size: 12px; margin-bottom: 40px; z-index: 2; }
+        
+        .btn-group { display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 320px; z-index: 2; }
+        .btn { padding: 18px; border-radius: 50px; font-family: 'Oswald', sans-serif; font-size: 18px; text-decoration: none; text-align: center; transition: all 0.3s; font-weight: bold; letter-spacing: 1px; cursor: pointer; border: none; position: relative; overflow: hidden; }
+        .btn-gold { background: var(--gold); color: #000; box-shadow: 0 0 20px rgba(255,215,0,0.3); }
+        .btn-gold:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(255,215,0,0.6); }
+        .btn-outline { background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1); color: var(--gold); backdrop-filter: blur(5px); }
+
+        /* Flecha animada */
+        .arrow-down { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); color: var(--gold); font-size: 24px; animation: bounce 2s infinite; cursor: pointer; opacity: 0.7; z-index: 10; }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translate(-50%, 0);} 40% {transform: translate(-50%, -15px);} 60% {transform: translate(-50%, -7px);} }
+
+        /* SECCIÓN 2: ABOUT */
+        #about { background: #050505; text-align: center; padding-top: 80px; }
+        .section-title { font-family: 'Oswald', sans-serif; font-size: 36px; color: var(--gold); margin-bottom: 20px; letter-spacing: 2px; text-align: center; }
+        .about-text { font-size: 15px; line-height: 1.8; color: #bbb; max-width: 500px; margin-bottom: 40px; padding: 0 15px; text-align: center; }
+        
+        /* Stats Cards */
+        .stats-container { display: flex; gap: 15px; margin-bottom: 30px; width: 100%; justify-content: center; flex-wrap: wrap; }
+        .stat-card { background: var(--card); padding: 20px; border-radius: 15px; border: 1px solid #222; backdrop-filter: blur(10px); min-width: 140px; text-align: center; }
+        .stat-num { font-family: 'Oswald', sans-serif; font-size: 32px; color: var(--gold); }
+        .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 5px; }
+        
+        .about-img { width: 90%; max-width: 500px; height: 200px; object-fit: cover; border-radius: 20px; border: 1px solid #333; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+
+        /* SECCIÓN 3: PLANES */
+        #plans { background: linear-gradient(to bottom, #050505, #0a0a0a); padding-top: 80px; }
+        .grid-plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; max-width: 600px; margin-top: 20px; padding: 0 10px; }
+        .plan-card { background: var(--card); padding: 20px; border-radius: 16px; border: 1px solid #222; text-align: center; transition: 0.3s; backdrop-filter: blur(5px); position: relative; overflow: hidden; }
+        .plan-card:hover { border-color: var(--gold); transform: translateY(-5px); }
+        .plan-card.popular { border-color: var(--gold); background: linear-gradient(180deg, rgba(255,215,0,0.1) 0%, rgba(25,25,25,0.8) 100%); }
+        .popular-badge { position: absolute; top: 10px; right: -25px; background: var(--gold); color: #000; font-size: 9px; font-weight: 900; padding: 3px 30px; transform: rotate(45deg); }
+        .plan-name { font-size: 13px; color: #aaa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .plan-price { font-family: 'Oswald', sans-serif; font-size: 36px; color: var(--gold); font-weight: bold; }
+        .plan-desc { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+
+        /* SECCIÓN 4: PRODUCTOS */
+        #products { background: #050505; padding-top: 80px; padding-bottom: 60px; justify-content: flex-start; }
+        .grid-products { display: grid; grid-template-columns: 1fr; gap: 10px; width: 100%; max-width: 500px; margin-top: 20px; padding: 0 15px; }
+        .prod-item { background: var(--card); padding: 15px 20px; border-radius: 12px; border: 1px solid #1a1a1a; display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(5px); }
+        .prod-name { font-size: 14px; font-weight: 500; color: #eee; }
+        .prod-price { font-family: 'Oswald', sans-serif; color: var(--gold); font-size: 20px; }
+
+        /* FOOTER */
+        .footer { margin-top: 40px; text-align: center; border-top: 1px solid #222; padding-top: 25px; width: 100%; max-width: 500px; }
+        .footer p { color: #555; font-size: 11px; letter-spacing: 1px; line-height: 1.8; }
+        .praxify { color: var(--gold); font-weight: bold; text-decoration: none; }
+
+        /* MODAL IOS (PASO A PASO) */
+        #ios-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 100; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(10px); }
+        .ios-content { background: #111; padding: 30px; border-radius: 24px; border: 1px solid var(--gold); max-width: 360px; width: 100%; text-align: left; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+        .ios-step { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; font-size: 14px; color: #ddd; line-height: 1.5; }
+        .ios-icon { background: #222; min-width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-family: 'Oswald'; font-size: 18px; color: var(--gold); font-weight: bold; }
+        .close-modal { background: var(--gold); color: #000; border: none; padding: 15px; border-radius: 12px; font-weight: bold; width: 100%; margin-top: 20px; cursor: pointer; font-family: 'Oswald'; font-size: 16px; }
+
+        /* MEDIA QUERIES PARA ESCRITORIO (Landing) */
+        @media (min-width: 768px) {
+            .grid-plans { grid-template-columns: repeat(4, 1fr); max-width: 900px; }
+            .grid-products { grid-template-columns: repeat(3, 1fr); max-width: 900px; }
+            .about-img { height: 350px; max-width: 700px; }
+            h1 { font-size: 80px; }
+            .section-title { font-size: 48px; }
+            .about-text { font-size: 18px; max-width: 700px; }
+            .stat-card { min-width: 180px; padding: 30px; }
+            .stat-num { font-size: 48px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SPLASH SCREEN ANIMADO -->
+    <div id="splash">
+        <div class="splash-container">
+            <div class="loader-ring"></div>
+            <img src="IconOrigin.jpg" class="splash-logo">
+        </div>
+    </div>
+
+    <!-- SECCIÓN 1: HERO Y DESCARGA -->
+    <section class="section" id="hero">
+        <div class="bg-glow"></div>
+        <img src="IconOrigin.jpg" alt="Origin Logo" class="logo">
+        <h1>ORIGIN</h1>
+        <p class="subtitle">TRAINING CLUB</p>
+        
+        <div class="btn-group" id="download-actions">
+            <!-- Inyectado por JS -->
+        </div>
+        
+        <div class="arrow-down" onclick="document.getElementById('about').scrollIntoView()">▼</div>
+    </section>
+
+    <!-- SECCIÓN 2: ABOUT -->
+    <section class="section" id="about">
+        <h2 class="section-title">MÁS QUE UN GIMNASIO</h2>
+        <p class="about-text">En Origin Training Club creemos que todo gran cambio tiene un origen. No solo entrenas tu cuerpo; forjas tu disciplina. Únete a la comunidad que está llevando sus límites al siguiente nivel.</p>
+        
+        <div class="stats-container">
+            <div class="stat-card"><div class="stat-num">100+</div><div class="stat-label">Atletas Activos</div></div>
+            <div class="stat-card"><div class="stat-num">4</div><div class="stat-label">Coaches Élite</div></div>
+        </div>
+        
+        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800" alt="Gym Interior" class="about-img">
+        <div class="arrow-down" onclick="document.getElementById('plans').scrollIntoView()">▼</div>
+    </section>
+
+    <!-- SECCIÓN 3: PLANES -->
+    <section class="section" id="plans">
+        <h2 class="section-title">PLANES Y MEMBRESÍAS</h2>
+        <div class="grid-plans">
+            <div class="plan-card"><div class="plan-name">Mensual</div><div class="plan-price">$400</div><div class="plan-desc">30 Días<br>Acceso Total</div></div>
+            <div class="plan-card"><div class="plan-name">Quincenal</div><div class="plan-price">$240</div><div class="plan-desc">15 Días<br>Acceso Total</div></div>
+            <div class="plan-card"><div class="plan-name">Semanal</div><div class="plan-price">$160</div><div class="plan-desc">7 Días</div></div>
+            <div class="plan-card"><div class="plan-name">Sesión L-V</div><div class="plan-price">$60</div><div class="plan-desc">Pase diario<br>Lunes a Viernes</div></div>
+            <div class="plan-card"><div class="plan-name">Fin de Semana</div><div class="plan-price">$50</div><div class="plan-desc">Pase diario<br>Sáb y Dom</div></div>
+            <div class="plan-card popular"><div class="popular-badge">TOP</div><div class="plan-name" style="color:var(--gold);">Anualidad</div><div class="plan-price">$4,000</div><div class="plan-desc">365 Días<br>Kit de regalo</div></div>
+            <div class="plan-card"><div class="plan-name">Media Anualidad</div><div class="plan-price">$2,000</div><div class="plan-desc">180 Días<br>Toalla de regalo</div></div>
+            <div class="plan-card"><div class="plan-name">Familiar</div><div class="plan-price">$250</div><div class="plan-desc">Membresía<br>Amistades</div></div>
+        </div>
+        <div class="arrow-down" onclick="document.getElementById('products').scrollIntoView()">▼</div>
+    </section>
+
+    <!-- SECCIÓN 4: PRODUCTOS -->
+    <section class="section" id="products">
+        <h2 class="section-title">PRODUCTOS EN RECEPCIÓN</h2>
+        <div class="grid-products">
+            <div class="prod-item"><span class="prod-name">Monster Blanco</span><span class="prod-price">$50</span></div>
+            <div class="prod-item"><span class="prod-name">Monster Rosa</span><span class="prod-price">$50</span></div>
+            <div class="prod-item"><span class="prod-name">Monster Verde</span><span class="prod-price">$50</span></div>
+            <div class="prod-item"><span class="prod-name">Agua 1.5L</span><span class="prod-price">$20</span></div>
+            <div class="prod-item"><span class="prod-name">Agua 1L</span><span class="prod-price">$15</span></div>
+            <div class="prod-item"><span class="prod-name">Powerade 1L</span><span class="prod-price">$35</span></div>
+            <div class="prod-item"><span class="prod-name">Pre Psycotic</span><span class="prod-price">$30</span></div>
+            <div class="prod-item"><span class="prod-name">Pre Especial</span><span class="prod-price">$50</span></div>
+            <div class="prod-item"><span class="prod-name">Barras Integrales</span><span class="prod-price">$15</span></div>
+            <div class="prod-item"><span class="prod-name">Toalla Origin</span><span class="prod-price">$100</span></div>
+            <div class="prod-item"><span class="prod-name">Playera Origin</span><span class="prod-price">$350</span></div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2026 ORIGIN TRAINING CLUB.<br>TODOS LOS DERECHOS RESERVADOS.</p>
+            <p style="margin-top: 10px;">DESARROLLADO POR <a href="#" class="praxify">PRAXIFY</a></p>
+        </div>
+    </section>
+
+    <!-- MODAL PARA IOS (GUÍA DE TEXTO) -->
+    <div id="ios-modal">
+        <div class="ios-content">
+            <h3 style="color:var(--gold); text-align:center; margin-bottom:25px; font-family:'Oswald'; font-size:22px; letter-spacing:2px;">INSTALAR EN IPHONE</h3>
+            <div class="ios-step">
+                <div class="ios-icon">1</div> 
+                <span>Toca el botón de <b>Compartir</b> de Safari (el cuadro con la flecha hacia arriba).</span>
+            </div>
+            <div class="ios-step">
+                <div class="ios-icon">2</div> 
+                <span>Desliza hacia abajo en el menú y selecciona <b>"Agregar a inicio"</b>.</span>
+            </div>
+            <div class="ios-step">
+                <div class="ios-icon">3</div> 
+                <span>Toca en <b>"Agregar"</b> en la esquina superior derecha.</span>
+            </div>
+            <div class="ios-step">
+                <div class="ios-icon">✓</div> 
+                <span>¡Listo! El ícono de ORIGIN aparecerá en tu pantalla.</span>
+            </div>
+            <button class="close-modal" onclick="document.getElementById('ios-modal').style.display='none'">ENTENDIDO</button>
+        </div>
+    </div>
+
+    <script>
+        // Detección de dispositivo
+        const ua = navigator.userAgent || navigator.vendor || window.opera;
+        const isAndroid = /android/i.test(ua);
+        const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+        const actions = document.getElementById('download-actions');
+
+        
+        if (isAndroid) {
+            actions.innerHTML = `
+                <a href="https://github.com/ZurielLarios/origin-app/releases/latest/download/Origin.apk" class="btn btn-gold" download>DESCARGAR APP (ANDROID)</a>
+                <a href="install.html" class="btn btn-outline">VERSIÓN WEB</a>
+            `;
+        } else if (isIOS) {
+            // Para iPhone, SOLO mostrar el botón de instalar PWA / Web
+            actions.innerHTML = `
+                <button class="btn btn-gold" onclick="window.location.href='install.html'">INSTALAR APP EN IPHONE</button>
+            `;
+        } else {
+            // Para PC
+            actions.innerHTML = `
+                <a href="https://github.com/ZurielLarios/origin-app/releases/latest/download/Origin.apk" class="btn btn-gold" download>DESCARGAR APP (ANDROID)</a>
+                <a href="install.html" class="btn btn-outline">ABRIR VERSIÓN WEB</a>
+            `;
+        }
+
+
+        // Ocultar Splash Screen después de 2.5 segundos
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash');
+                splash.style.opacity = '0';
+                setTimeout(() => { splash.style.display = 'none'; }, 800);
+            }, 2500);
+        });
+    </script>
+
+    <!-- OVERLAY DE CARGA PARA LA PWA -->
+    
+    <style>
+        @keyframes pulse { 0% { transform: scale(0.95); opacity: 0.7; box-shadow: 0 0 10px rgba(255,215,0,0.2); } 100% { transform: scale(1.05); opacity: 1; box-shadow: 0 0 30px rgba(255,215,0,0.6); } }
+
+        /* MEDIA QUERIES PARA ESCRITORIO (Landing) */
+        @media (min-width: 768px) {
+            .grid-plans { grid-template-columns: repeat(4, 1fr); max-width: 900px; }
+            .grid-products { grid-template-columns: repeat(3, 1fr); max-width: 900px; }
+            .about-img { height: 350px; max-width: 700px; }
+            h1 { font-size: 80px; }
+            .section-title { font-size: 48px; }
+            .about-text { font-size: 18px; max-width: 700px; }
+            .stat-card { min-width: 180px; padding: 30px; }
+            .stat-num { font-size: 48px; }
+        }
+    </style>
+    <script>
+        , 4000);
+        }
+    </script>
+</body>
+</html>
